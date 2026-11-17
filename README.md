@@ -121,6 +121,15 @@ webcam), `run.bat --no-virtual` (just the preview), `run.bat --voice female --ec
 `run.bat --mic "Focusrite"` (pick the microphone by part of its name), `run.bat --persona test2` (skip the question: a picture in `personas/` by name, or any file), `run.bat --source me.jpg --snapshot out.png` (one
 swapped frame, to try a persona).
 
+## Two styles
+
+The swap has two looks, a switch in the window: **Classic** (InsightFace's paste) or **Deep-Live-Cam**'s look, written
+anew after [Deep-Live-Cam](https://github.com/hacksider/Deep-Live-Cam)'s ideas (`dlc_style.py`): a soft oval instead
+of the square, the swapped face's colour matched to the skin it replaces, **keep my mouth** (your own lips, teeth and
+tongue), a Poisson blend, opacity and sharpness, and smoothing between frames. Changeling Studio and Mimic (C++) have the same switch.
+
+From the command line: `--style deep-live-cam --keep-mouth 30`.
+
 ## The personas
 
 Generated people who don't exist (AI Visual Workshop, Gemini...), not photos of real people: becoming a

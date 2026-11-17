@@ -342,6 +342,9 @@ class Swapper:
         self.kps = None              # the steadied face points of the last frame
         self.smooth = 0.5
         self.look = None             # the persona's skin (Look)
+        from dlc_style import Style  # the swap's style: classic (paste below) or Deep-Live-Cam's look
+        self.dlc = Style()
+        self.dlc.sequence = True     # the webcam: its frames smoothed one into the next
         self.skin = 0.0              # how much of it: 0 your own skin, 1 hers
 
     def _session(self, path):
@@ -427,7 +430,11 @@ class Swapper:
                 change = self.look.apply(small, self.skin).astype(np.float32) - small
                 fake = np.clip(fake + cv2.resize(change, fake.shape[:2][::-1]), 0, 255).astype(np.uint8)
         visible = self.visible(frame, m128) if self.occlusion_on else None
-        out = self.paste(frame, fake, m, strength, visible)
+        if self.dlc.on:
+            self.dlc.new_frame()
+            out = self.dlc.paste(frame, fake, m, face, visible, strength)
+        else:
+            out = self.paste(frame, fake, m, strength, visible)
         if self.sharp_on and self.sharpener is not None:
             out = self.sharpen(out, face.kps, strength, visible, m128)
         # your blinks: around the face, as your eyes close the picture fades to your own closed lids
@@ -551,6 +558,10 @@ def main():
                     "at 512 x 512: higher quality, fewer pictures a second; the Sharper face switch)")
     ap.add_argument("--swap-model", default="inswapper 128", help="the swap model: \"inswapper 128\" or \"HyperSwap 256\"")
     ap.add_argument("--sharp-model", help="the Sharper face model: GFPGAN, CodeFormer or GPEN")
+    ap.add_argument("--style", default="classic", choices=["classic", "deep-live-cam"],
+                    help="the swap's look: classic, or Deep-Live-Cam's (a soft oval, the colour matched to your skin)")
+    ap.add_argument("--keep-mouth", type=int, metavar="0-100", help="Deep-Live-Cam style: keep your own mouth, reaching "
+                    "this far towards the chin (0 the lips)")
     ap.add_argument("--snapshot", help="save one swapped frame to this file and quit (for testing)")
     ap.add_argument("--voice", default="off", help="the voice to start with: off, female, male (A changes it)")
     ap.add_argument("--echo", action="store_true", help="female / male in Changeling Echo's trained voices (E)")
@@ -573,6 +584,9 @@ def main():
     if args.sharp_model:
         sw.set_restorer(args.sharp_model)
     sw.sharp_on = args.sharp and sw.sharpener is not None
+    sw.dlc.on = args.style == "deep-live-cam"
+    if args.keep_mouth is not None:
+        sw.dlc.mouth, sw.dlc.mouth_size = True, max(0, min(args.keep_mouth, 100)) / 100
     persona = load_persona(args.persona, sw)
 
     if args.snapshot:

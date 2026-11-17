@@ -169,6 +169,21 @@ class Window:
         if self.sw.sharpener is None:
             sharp.configure(state="disabled", text="Sharper face: no model")
         self.sharp_sw = sharp
+        # the swap's style: classic, or Deep-Live-Cam's look (dlc_style.py)
+        self._section(side, "Style")
+        self.style_pick = ctk.CTkSegmentedButton(side, values=["Classic", "Deep-Live-Cam"], command=self.set_style)
+        self.style_pick.set("Deep-Live-Cam" if self.sw.dlc.on else "Classic")
+        self.style_pick.pack(fill="x", padx=12, pady=(2, 4))
+        self.dlc_box = ctk.CTkFrame(side, fg_color="transparent")
+        d = self.sw.dlc
+        self._switch(self.dlc_box, "Match the colour", d.colour, lambda v: setattr(d, "colour", v))
+        self._switch(self.dlc_box, "Keep my mouth", d.mouth, lambda v: setattr(d, "mouth", v))
+        self._slider(self.dlc_box, "Mouth reaches", 0, 100, int(d.mouth_size * 100), lambda v: setattr(d, "mouth_size", v / 100))
+        self._switch(self.dlc_box, "Poisson blend (slower)", d.poisson, lambda v: setattr(d, "poisson", v))
+        self._slider(self.dlc_box, "Opacity", 0, 100, int(d.opacity * 100), lambda v: setattr(d, "opacity", v / 100))
+        self._slider(self.dlc_box, "Sharpness", 0, 100, int(d.sharpness * 100), lambda v: setattr(d, "sharpness", v / 100))
+        self._slider(self.dlc_box, "Smoothing between frames", 0, 100, int(d.smoothing * 100), lambda v: setattr(d, "smoothing", v / 100))
+        self.set_style(self.style_pick.get())
         # which models: the swap, and the one Sharper face redraws with (each loads the first time it's picked)
         self._section(side, "Models")
         ctk.CTkLabel(side, text="Swap", text_color="gray60").pack(anchor="w", padx=12)
@@ -232,6 +247,15 @@ class Window:
     def _section(self, parent, text):
         ctk.CTkLabel(parent, text=text.upper(), text_color="gray50",
                      font=ctk.CTkFont(size=11, weight="bold")).pack(anchor="w", padx=12, pady=(10, 1))
+
+    def set_style(self, name):
+        """Classic or Deep-Live-Cam's look; its own switches and sliders show with it."""
+        self.sw.dlc.on = name == "Deep-Live-Cam"
+        self.sw.dlc.reset()
+        if self.sw.dlc.on:
+            self.dlc_box.pack(fill="x", after=self.style_pick)
+        else:
+            self.dlc_box.pack_forget()
 
     def _switch(self, parent, text, on, command):
         var = ctk.BooleanVar(value=on)
