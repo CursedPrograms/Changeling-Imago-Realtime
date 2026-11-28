@@ -2,7 +2,7 @@
 --extra-index-url https://download.pytorch.org/whl/cu121
 numpy==1.26.4
 opencv-python==4.8.0.74
-onnx==1.16.1
+onnx==1.22.0
 # insightface ships only as source on PyPI: on Windows this prebuilt wheel needs no C++ compiler
 insightface @ https://github.com/Gourieff/Assets/raw/main/Insightface/insightface-0.7.3-cp311-cp311-win_amd64.whl
 # insightface pulls in albumentations; 1.4.8+ needs a C++ compiler on Windows
