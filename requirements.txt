@@ -1,7 +1,7 @@
 # Changeling Imago Realtime. Windows + NVIDIA GPU, Python 3.11 (the same recipe as Changeling's, which works here).
 --extra-index-url https://download.pytorch.org/whl/cu121
 numpy==1.26.4
-opencv-python==4.8.0.74
+opencv-python==4.8.1.78
 onnx==1.16.1
 # insightface ships only as source on PyPI: on Windows this prebuilt wheel needs no C++ compiler
 insightface @ https://github.com/Gourieff/Assets/raw/main/Insightface/insightface-0.7.3-cp311-cp311-win_amd64.whl
