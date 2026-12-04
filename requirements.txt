@@ -9,7 +9,7 @@ insightface @ https://github.com/Gourieff/Assets/raw/main/Insightface/insightfac
 albumentations==1.4.3
 onnxruntime-gpu==1.20.2
 # torch is here for its CUDA 12 / cuDNN DLLs, which onnxruntime-gpu runs on
-torch==2.5.1
+torch==2.13.0
 pyvirtualcam
 # the eyelids, for blinks: the swap model only half-closes her eyes, so blinks are your own (MediaPipe)
 mediapipe==0.10.21
